@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BAD-Coder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="storage.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="js/levels.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/ui_profile.js" defer></script>
+  <script src="js/ui_loadout.js" defer></script>
+  <script src="js/ui_hud.js" defer></script>
+  <script src="js/engine.js" defer></script>
+  <script src="js/engine_waves.js" defer></script>
+  <script src="js/engine_pvp.js" defer></script>
+  <script src="js/engine_render.js" defer></script>
+  <script src="js/engine_hub.js" defer></script>
+  <script src="js/admin.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body class="auth-mode">
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="ach-banner" class="ach-banner hidden" aria-live="polite"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">BC</span>
+      <div>
+        <h1>BAD-Coder</h1>
+        <p class="subtitle">Відбий свій код у нейромереж</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="hud-stats" id="hud-stats">
+      <div class="stat-pill" title="Доступні токени">
+        <span>Токени:</span>
+        <strong id="hud-tokens">0</strong>
+      </div>
+      <div class="stat-pill caffeine-pill" id="hud-caffeine-pill" title="Рівень кофеїну">
+        <span>Кофеїн:</span>
+        <strong id="hud-caffeine">0/10</strong>
+      </div>
+
+      <button type="button" class="btn btn-small btn-coffee btn-bomb" id="btn-buy-coffee" title="Купити каву: +1 кофеїн за 30 токенів">+☕ (30)</button>
+      <button type="button" class="btn btn-small btn-bomb" id="btn-buy-bomb-top" title="Купити 1 EMP-бомбу за 25 токенів">+💣 (25)</button>
+      </div>
+      <button type="button" class="btn btn-small btn-admin" id="btn-open-admin" title="Admin-меню (F8 / `)">[ ⚙ ADMIN ]</button>
+      <button type="button" id="btn-open-profile" class="profile-shortcut" title="Профіль розробника" aria-label="Профіль розробника">
+        <span id="profile-shortcut-avatar" class="profile-shortcut-avatar">??</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Profile and registration -->
+    <section id="section-profile" class="module-section active">
+      <div class="section-header">
+        <h2 id="profile-heading">Профіль розробника</h2>
+        <p class="hint" id="profile-intro">Керуйте профілем, досягненнями та налаштуваннями терміналу.</p>
+      </div>
+
+      <form id="profile-form" class="card form-grid" novalidate>
+        <div class="form-group">
+          <label for="prof-nickname">Нікнейм (3–16 символів):</label>
+          <input type="text" id="prof-nickname" placeholder="Наприклад: 1337Coder" maxlength="16" required />
+          <small class="error-msg" id="err-nickname"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="prof-spec">Спеціалізація (дає бонус у бою):</label>
+          <select id="prof-spec">
+            <option value="Frontend">Frontend (+сильний клікер A/D)</option>
+            <option value="Backend">Backend (+додатковий час на рейди)</option>
+            <option value="Fullstack">Fullstack (збалансований старт 9/10 кофеїну)</option>
+            <option value="Hardcore">Hardcore (💀 1 HP на рівень // +50% очок)</option>
+          </select>
+          <small class="error-msg" id="err-stack"></small>
+          <small id="spec-bonus-info" class="spec-bonus-info" aria-live="polite"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="prof-color">Колір терміналу / персонажа:</label>
+          <input type="color" id="prof-color" value="#38bdf8" />
+          <small class="error-msg" id="err-color"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="prof-password">Пароль:</label>
+          <input type="password" id="prof-password" placeholder="Мінімум 4 символи" required autocomplete="new-password" />
+          <small class="error-msg" id="err-password"></small>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="prof-motto">Девіз розробника (<span id="motto-counter">0</span>/80):</label>
+          <textarea id="prof-motto" rows="2" maxlength="80" placeholder="Жоден ChatGPT не замінить костиль о 3-й ночі..."></textarea>
+          <small class="error-msg" id="err-motto"></small>
+        </div>
+
+        <div class="form-actions full-width">
+          <button type="submit" class="btn btn-primary" id="btn-save-profile">Створити профіль</button>
+          <button type="button" class="btn btn-secondary hidden" id="btn-cancel-edit">Скасувати</button>
+        </div>
+      </form>
+      <div id="saved-profiles" class="saved-profiles hidden">
+        <h3>Збережені профілі</h3>
+        <div id="saved-profiles-list" class="saved-profiles-list"></div>
+        <div id="saved-profile-login" class="saved-profile-login hidden">
+          <strong id="saved-profile-login-name">Вхід у профіль</strong>
+          <label for="saved-profile-password">Введіть пароль:</label>
+          <input type="password" id="saved-profile-password" autocomplete="current-password" />
+          <small id="saved-profile-password-error" class="error-msg"></small>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-saved-profile-login">Увійти</button>
+            <button type="button" class="btn btn-secondary" id="btn-cancel-saved-login">Скасувати</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="profile-card" class="card profile-display hidden">
+        <div class="profile-avatar" id="card-avatar">&lt;/&gt;</div>
+        <div class="profile-info">
+          <h3 id="card-nickname">Artem</h3>
+          <span class="badge" id="card-stack">Fullstack</span>
+          <p class="motto" id="card-motto">«Код компілюється з першого разу»</p>
+          <div class="profile-meta">
+            <span>Кофеїн: <strong id="card-caffeine">5/10</strong></span>
+            <span id="card-caffeine-bonus" class="caffeine-bonus">+0с до часу, +1 до сили кліку A/D</span>
+            <span id="card-spec-bonus" class="caffeine-bonus spec-card-bonus"></span>
+            <span>Перемог: <strong id="card-wins">0</strong></span>
+            <span>Макс. хвиля: <strong id="card-best-wave">0</strong></span>
+          </div>
+          <span id="hardcore-badge" class="hardcore-badge hidden">[HARDCORE // 1 HP]</span>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" id="btn-edit-profile">Редагувати</button>
+            <button type="button" class="btn btn-secondary" id="btn-switch-profile">Змінити профіль</button>
+            <button type="button" class="btn btn-danger" id="btn-delete-profile">Видалити профіль</button>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-20" id="achievements-card">
+        <h3>Досягнення розробника</h3>
+        <div id="achievements-grid" class="achievements-grid"></div>
+      </div>
+
+      <div class="records-grid mt-20" id="profile-records">
+        <div class="card records-card">
+          <h3>[ ТОП РОЗРОБНИКІВ ]</h3>
+          <div class="records-table-wrap">
+            <table class="records-table">
+              <thead>
+                <tr><th>#</th><th>Розробник</th><th>Рівнів пройдено</th><th>Очки</th><th>Дата</th></tr>
+              </thead>
+              <tbody id="leaderboard-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card records-card">
+          <h3>[ ТОП ХВИЛЬ ]</h3>
+          <div class="records-table-wrap">
+            <table class="records-table wave-records-table">
+              <thead>
+                <tr><th>#</th><th>Нікнейм</th><th>Спец.</th><th>Хвиля</th><th>Очки</th><th>Час (MM:SS)</th></tr>
+              </thead>
+              <tbody id="wave-leaderboard-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card settings-box mt-20" id="profile-settings">
+        <h3>Налаштування системи</h3>
+        <div class="form-group">
+          <span class="setting-label">Тема інтерфейсу:</span>
+          <label class="theme-switch" title="Перемкнути тему">
+            <input type="checkbox" id="setting-theme-toggle" aria-label="Темна тема" />
+            <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"></span></span>
+            <span id="setting-theme-status" class="theme-switch-status">DARK</span>
+          </label>
+        </div>
+        <div class="form-group">
+          <span class="setting-label">Рівень складності ШІ:</span>
+          <div class="difficulty-radio-group" id="setting-difficulty-group" role="radiogroup" aria-label="Рівень складності ШІ">
+            <label class="radio-card diff-junior">
+              <input type="radio" name="ai-difficulty" value="junior" />
+              <span class="radio-pixel-box" aria-hidden="true"></span>
+              <span class="radio-content">
+                <span class="radio-title">LVL 1 // JUNIOR</span>
+                <span class="radio-sub">Повільні боти, легкий скіл-чек</span>
+              </span>
+            </label>
+            <label class="radio-card diff-middle">
+              <input type="radio" name="ai-difficulty" value="middle" />
+              <span class="radio-pixel-box" aria-hidden="true"></span>
+              <span class="radio-content">
+                <span class="radio-title">LVL 2 // MIDDLE</span>
+                <span class="radio-sub">Стандартний темп патрулів і боса</span>
+              </span>
+            </label>
+            <label class="radio-card diff-senior">
+              <input type="radio" name="ai-difficulty" value="senior" />
+              <span class="radio-pixel-box" aria-hidden="true"></span>
+              <span class="radio-content">
+                <span class="radio-title">LVL 3 // SENIOR</span>
+                <span class="radio-sub">Агресивний ШІ, швидкий скіл-чек</span>
+              </span>
+            </label>
+          </div>
+        </div>
+        <hr class="divider" />
+        <div class="danger-zone">
+          <h4>Небезпечна зона</h4>
+          <p class="hint">Видаляє ключі проєкту з localStorage та повертає стартові дані.</p>
+          <button type="button" class="btn btn-danger" id="btn-reset-progress">Скинути весь прогрес</button>
+        </div>
+      </div>
+      <div class="profile-return-row">
+        <button type="button" class="btn btn-secondary hidden" id="btn-back-to-game">← Повернутися до гри</button>
+      </div>
+    </section>
+
+    <div id="game-flow" class="game-flow hidden">
+
+      <section id="step-mode" class="flow-step">
+        <div class="section-header"><h2>Вибір режиму</h2><p class="hint">Оберіть Solo або Duo, а потім увійдіть до інтерактивного хабу розробника.</p></div>
+        <div class="mode-grid mode-grid-two">
+          <button type="button" class="mode-card" data-mode="solo">
+            <strong>SOLO // ОДИН ПРОТИ ШІ</strong>
+            <span>Одиночний забіг одним розробником: кампанія «Рівні» 1–12 або нескінченні «Хвилі». У хабі доступні РІВНІ, ХВИЛІ та Архів, а PvP-двері заблоковані.</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="duo">
+            <strong>DUO // ГРАЙ З ДРУГОМ</strong>
+            <span>Кооператив на одній клавіатурі (P1 — WASD, P2 — стрілки) у «Рівнях» і «Хвилях» та доступ до PvP-дуелі на двох однакових аренах 50/50.</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="step-hub" class="flow-step hidden">
+        <div class="card hub-topbar">
+          <div class="hub-topbar-info">
+            <h2>ХАБ РОЗРОБНИКА</h2>
+            <p class="hint">Рух: <kbd>WASD</kbd> / <kbd>стрілки</kbd> · Взаємодія: <kbd>E</kbd> або <kbd>Enter</kbd> · <kbd>Shift + E</kbd> — кава · Кавомат <strong>КАВА</strong> та стенд <strong>ТОП-10</strong> — у нижній кімнаті</p>
+          </div>
+          <div class="hub-topbar-actions">
+            <span class="hub-mode-badge">РЕЖИМ: <strong id="hub-mode-badge">SOLO</strong></span>
+            <button type="button" class="btn btn-secondary btn-small" id="btn-hub-back-mode">← РЕЖИМ</button>
+          </div>
+        </div>
+        <div class="hub-stage">
+          <div class="hub-canvas-wrapper" id="hub-canvas-wrapper">
+            <canvas id="hub-canvas" width="780" height="780" aria-label="Інтерактивна карта-хаб"></canvas>
+            <div id="hub-dialogue" class="hub-dialogue hidden" aria-live="polite">
+              <div class="hub-dialogue-head">
+                <strong>SYSADMIN // ТЕРМІНАЛ</strong>
+                <button type="button" class="btn btn-small btn-secondary" id="btn-hub-dialogue-next">ДАЛІ ▸</button>
+              </div>
+              <p id="hub-dialogue-text"></p>
+            </div>
+            <div id="hub-lock-notice" class="hub-lock-notice hidden">
+              <span>Двері <strong>PVP (ДУЕЛЬ)</strong> доступні лише у режимі <strong>Duo</strong>.</span>
+              <button type="button" class="btn btn-small btn-primary" id="btn-hub-switch-duo">← ОБРАТИ DUO</button>
+            </div>
+          </div>
+          <div class="hub-legend">
+            <span><b class="legend-dot green"></b> РІВНІ</span>
+            <span><b class="legend-dot cyan"></b> ХВИЛІ</span>
+            <span><b class="legend-dot orange"></b> PVP (ДУЕЛЬ)</span>
+            <span><b class="legend-dot green"></b> SysAdmin — спорядження та магазин</span>
+            <span><b class="legend-dot gold"></b> АРХІВ — сюжет, довідник, вороги</span>
+            <span><b class="legend-dot amber"></b> КАВА — кавомат (+1 кофеїн за 30 токенів)</span>
+            <span><b class="legend-dot cyan"></b> ТОП-10 — неоновий стенд рейтингів</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="step-level" class="flow-step hidden">
+        <div class="section-header"><h2>Вибір рівня</h2><p class="hint">Доступ до наступного вузла відкривається після перемоги над босом. Спорядження змінюйте у SysAdmin в хабі.</p></div>
+        <div id="level-grid" class="level-grid"></div>
+      </section>
+
+      <!-- Canvas arena -->
+      <section id="step-arena" class="flow-step module-section active hidden">
+        <div class="section-header">
+          <h2>Арена: Битва за робоче місце</h2>
+          <p class="hint">
+            Зберіть усі токени, ставлячи/ламаючи блоки фаєрволу (<kbd>Space</kbd> / <kbd>Enter</kbd>).
+            Бомба: <kbd>F</kbd> (P1/Solo) або <kbd>M</kbd> (P2 у Duo/PvP). Здібність спеціалізації: <kbd>Q</kbd> (P1/Solo) або <kbd>L</kbd> (P2). У PvP: P1 — <kbd>WASD</kbd> + <kbd>Space</kbd> + <kbd>F</kbd> + <kbd>Q</kbd>, P2 — <kbd>стрілки</kbd> + <kbd>Enter</kbd> + <kbd>M</kbd> + <kbd>L</kbd>.
+            Пройдіть скіл-чек (<kbd>Space</kbd>) і виривайтеся з контексту (<kbd>A</kbd>/<kbd>D</kbd>).
+          </p>
+        </div>
+
+        <div class="card arena-controls">
+          <div class="arena-controls-row">
+            <div class="arena-actions">
+              <button type="button" class="btn btn-secondary" id="btn-back-loadout">◀ ХАБ</button>
+              <button type="button" class="btn btn-secondary" id="btn-pause-game" disabled>⏸ ПАУЗА</button>
+              <button type="button" class="btn btn-secondary hidden" id="btn-restart-level">РЕСТАРТ</button>
+              <button type="button" class="btn btn-secondary" id="btn-enemy-guide">[ ? ВОРОГИ ]</button>
+              <button type="button" class="btn btn-secondary" id="btn-fullscreen">⛶ НА ВЕСЬ ЕКРАН</button>
+            </div>
+            <button type="button" class="btn btn-primary hidden" id="btn-next-level">Наступний рівень ▶</button>
+          </div>
+          <div class="arena-meta arena-stats">
+            <span>Рівень: <strong id="arena-level-label">LVL 01</strong></span>
+            <span class="arena-indicator hidden" id="arena-wave-indicator">Хвиля: <strong id="arena-wave">1</strong></span>
+            <span class="arena-indicator hidden" id="arena-enemies-indicator">Ворогів: <strong id="arena-enemies">0</strong></span>
+            <span class="arena-indicator arena-hp-indicator" id="arena-hp-wrap">HP: <strong id="arena-hp">♥♥♥♡♡</strong></span>
+            <button type="button" class="btn btn-small btn-extra-life" id="btn-buy-hp" title="Купити +1 екстра-життя за 3 одиниці кофеїну" disabled>+♥ (3 ☕)</button>
+            <span class="arena-indicator arena-bombs-indicator" id="arena-bombs-wrap">💣 <strong id="arena-bombs">3/3</strong></span>
+            <button type="button" class="btn btn-small btn-bomb hidden" id="btn-buy-bomb-arena" title="Купити +1 бомбу матчевого запасу за 150 очок (B)">+1 💣 (150 очок)</button>
+            <span class="arena-indicator" id="arena-timer-wrap">Час: <strong id="arena-timer">01:30</strong></span>
+            <span class="arena-indicator">Очки: <strong id="arena-score">0</strong></span>
+            <span class="arena-indicator arena-result-indicator hidden" id="arena-result-time">Час рейду: <strong id="arena-result-time-value">00:00</strong></span>
+            <span class="arena-indicator arena-result-indicator hidden" id="arena-result-score">Отримано: <strong id="arena-result-score-value">+0</strong></span>
+          </div>
+          <div class="arena-extra-hud" aria-live="polite">
+            <div id="arena-ability" class="ability-chip hidden"></div>
+            <div id="arena-ability-p2" class="ability-chip ability-chip-p2 hidden"></div>
+            <div id="arena-effects" class="effect-chips hidden"></div>
+            <div id="arena-combo" class="combo-widget hidden">
+              <span class="combo-label">COMBO ×2</span>
+              <span class="combo-bar"><span class="combo-bar-fill"></span></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="struggle-panel" class="card struggle-panel hidden">
+          <div class="struggle-header">
+            <strong id="struggle-title">ЗАХОПЛЕННЯ КОНТЕКСТУ! Тисніть по черзі [A] та [D]!</strong>
+            <span id="struggle-percent">50%</span>
+          </div>
+          <div class="progress-track">
+            <div id="struggle-bar" class="progress-fill" style="width: 50%;"></div>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper" id="arena-wrapper">
+          <canvas id="game-canvas" width="1050" height="700"></canvas>
+          <div id="pvp-sabotage-left" class="pvp-sabotage-overlay left" aria-hidden="true">
+            <div class="sabotage-scanlines"></div>
+            <div class="sabotage-panic-text">KERNEL PANIC!</div>
+          </div>
+          <div id="pvp-sabotage-right" class="pvp-sabotage-overlay right" aria-hidden="true">
+            <div class="sabotage-scanlines"></div>
+            <div class="sabotage-panic-text">KERNEL PANIC!</div>
+          </div>
+          <div id="pvp-hud" class="pvp-hud hidden" aria-live="polite">
+            <div class="pvp-side-hud p1">
+              <strong class="pvp-side-title">P1 // WASD · SPACE · F · Q · B</strong>
+              <span>Токени: <strong id="pvp-p1-tokens">0/0</strong></span>
+              <span>HP: <strong id="pvp-p1-hp">♥♥♥</strong></span>
+              <span>Бомби: <strong id="pvp-p1-bombs">3/3</strong></span>
+              <span>Очки: <strong id="pvp-p1-score">0</strong></span>
+              <span>Час: <strong id="pvp-p1-time">00:00.0</strong></span>
+              <div id="pvp-p1-ability" class="ability-chip"></div>
+              <div id="pvp-p1-effects" class="effect-chips hidden"></div>
+              <div id="pvp-p1-combo" class="combo-widget hidden">
+                <span class="combo-label">COMBO ×2</span>
+                <span class="combo-bar"><span class="combo-bar-fill"></span></span>
+              </div>
+              <button type="button" class="btn btn-small btn-bomb pvp-bomb-buy" id="pvp-p1-bomb-buy">+1 💣 (150)</button>
+            </div>
+            <div class="pvp-side-hud p2">
+              <strong class="pvp-side-title">P2 // СТРІЛКИ · ENTER · M · L · K</strong>
+              <span>Токени: <strong id="pvp-p2-tokens">0/0</strong></span>
+              <span>HP: <strong id="pvp-p2-hp">♥♥♥</strong></span>
+              <span>Бомби: <strong id="pvp-p2-bombs">3/3</strong></span>
+              <span>Очки: <strong id="pvp-p2-score">0</strong></span>
+              <span>Час: <strong id="pvp-p2-time">00:00.0</strong></span>
+              <div id="pvp-p2-ability" class="ability-chip"></div>
+              <div id="pvp-p2-effects" class="effect-chips hidden"></div>
+              <div id="pvp-p2-combo" class="combo-widget hidden">
+                <span class="combo-label">COMBO ×2</span>
+                <span class="combo-bar"><span class="combo-bar-fill"></span></span>
+              </div>
+              <button type="button" class="btn btn-small btn-bomb pvp-bomb-buy" id="pvp-p2-bomb-buy">+1 💣 (150)</button>
+            </div>
+          </div>
+          <div id="pvp-result" class="pvp-result hidden" role="dialog" aria-modal="true" aria-labelledby="pvp-result-title">
+            <h3 id="pvp-result-title">ПЕРЕМОЖЕЦЬ: P1!</h3>
+            <p id="pvp-result-reason" class="hint">Зібрано всі токени</p>
+            <div class="pvp-result-times">
+              <span>P1: <strong id="pvp-result-time-p1">00:00.0</strong></span>
+              <span>P2: <strong id="pvp-result-time-p2">00:00.0</strong></span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btn-pvp-rematch">[ РЕВАНШ ]</button>
+              <button type="button" class="btn btn-secondary" id="btn-pvp-hub">[ У ХАБ ]</button>
+            </div>
+          </div>
+          <div id="canvas-fs-hud" class="canvas-fs-hud hidden" aria-live="polite">
+            <div class="canvas-fs-stats">
+              <span>Рівень: <strong id="fs-level">LVL 01</strong></span>
+              <span id="fs-wave-wrap" class="hidden">Хвиля: <strong id="fs-wave">1</strong> · Ворогів: <strong id="fs-enemies">0</strong></span>
+              <span>HP: <strong id="fs-hp">♥♥♥</strong></span>
+              <span>Час: <strong id="fs-time">01:30</strong></span>
+              <span>Очки: <strong id="fs-score">0</strong></span>
+              <span>Бомби: <strong id="fs-bombs">3/3</strong></span>
+              <span>Кофеїн: <strong id="fs-caffeine">5/10</strong></span>
+              <div id="fs-ability" class="ability-chip hidden"></div>
+              <div id="fs-ability-p2" class="ability-chip ability-chip-p2 hidden"></div>
+              <div id="fs-effects" class="effect-chips hidden"></div>
+              <div id="fs-combo" class="combo-widget hidden">
+                <span class="combo-label">COMBO ×2</span>
+                <span class="combo-bar"><span class="combo-bar-fill"></span></span>
+              </div>
+            </div>
+            <div id="fs-pvp-extra" class="fs-pvp-extra hidden" aria-live="polite">
+              <div class="fs-pvp-side p1">
+                <strong class="fs-pvp-title">P1</strong>
+                <div id="fs-pvp-p1-ability" class="ability-chip"></div>
+                <div id="fs-pvp-p1-effects" class="effect-chips hidden"></div>
+                <div id="fs-pvp-p1-combo" class="combo-widget hidden">
+                  <span class="combo-label">COMBO ×2</span>
+                  <span class="combo-bar"><span class="combo-bar-fill"></span></span>
+                </div>
+              </div>
+              <div class="fs-pvp-side p2">
+                <strong class="fs-pvp-title">P2</strong>
+                <div id="fs-pvp-p2-ability" class="ability-chip"></div>
+                <div id="fs-pvp-p2-effects" class="effect-chips hidden"></div>
+                <div id="fs-pvp-p2-combo" class="combo-widget hidden">
+                  <span class="combo-label">COMBO ×2</span>
+                  <span class="combo-bar"><span class="combo-bar-fill"></span></span>
+                </div>
+              </div>
+            </div>
+            <div class="canvas-fs-actions">
+              <button type="button" class="btn btn-secondary hidden" id="btn-buy-bomb-fs">+1 💣 (150 очок)</button>
+              <button type="button" class="btn btn-secondary btn-admin" id="btn-fs-admin">[ ⚙ ADMIN ]</button>
+              <button type="button" class="btn btn-secondary" id="btn-fs-pause">⏸ ПАУЗА</button>
+              <button type="button" class="btn btn-secondary" id="btn-fs-exit">🗗 ЗВИЧАЙНИЙ ЕКРАН</button>
+            </div>
+            <div id="fs-struggle-panel" class="canvas-fs-struggle hidden" aria-live="polite">
+              <div class="struggle-header">
+                <strong>ЗАХОПЛЕННЯ КОНТЕКСТУ! Тисніть по черзі [A] та [D]!</strong>
+                <span id="fs-struggle-percent">50%</span>
+              </div>
+              <div class="progress-track">
+                <div id="fs-struggle-bar" class="progress-fill" style="width: 50%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="enemy-guide-backdrop hidden" id="enemy-guide-modal" role="dialog" aria-modal="true" aria-labelledby="enemy-guide-title">
+          <div class="enemy-guide-window">
+            <div class="enemy-guide-header">
+              <h3 id="enemy-guide-title">// БЕСТІАРІЙ: ВОРОГИ ВУЗЛА</h3>
+              <button type="button" class="btn btn-small btn-secondary" id="btn-close-enemy-guide" aria-label="Закрити довідник">✕</button>
+            </div>
+            <div class="enemy-guide-grid">
+              <article class="enemy-guide-card">
+                <img src="assets/gpt_down.png" alt="Спрайт GPT-Bot" />
+                <div><h4>GPT-Bot</h4><p><b>Швидкість:</b> Середня</p><p>Хаотично патрулює сервери та змінює напрямок на перехрестях (рівні 1, 3–12).</p></div>
+              </article>
+              <article class="enemy-guide-card">
+                <img src="assets/copilot_down.png" alt="Спрайт Copilot-Tracker" />
+                <div><h4>Copilot-Tracker</h4><p><b>Швидкість:</b> Висока</p><p>Переслідує гравця найкоротшим шляхом; якщо шлях перекрито фаєрволом — переходить у випадковий патруль.</p></div>
+              </article>
+              <article class="enemy-guide-card">
+                <img src="assets/deepseek_down.png" alt="Спрайт DeepSeek-Droid" />
+                <div><h4>DeepSeek-Droid</h4><p><b>Швидкість:</b> Середня</p><p>Переслідує гравця по сітці та періодично випускає плазмові заряди у випадковому напрямку: вгору, вниз, вліво або вправо.</p><img class="projectile-preview" src="assets/deepseek_projectile.png" alt="Фіолетовий плазмовий снаряд" /></div>
+              </article>
+              <article class="enemy-guide-card">
+                <img src="assets/glitch_down.png" alt="Спрайт Glitch / Bug" style="image-rendering: pixelated;" />
+                <div><h4>Glitch / Bug</h4><p><b>Швидкість:</b> Висока</p><p>Переслідує гравця по сітці (BFS), залишає глітч-калюжі, що сповільнюють рух на 30% (7 с), і періодично телепортується на 2 клітинки (раз на 6–8 с), тримаючись щонайменше 1.5 клітинки від гравця.</p></div>
+              </article>
+              <article class="enemy-guide-card">
+                <img src="assets/scraper_down.png" alt="Спрайт Scraper / Token-Stealer" style="image-rendering: pixelated;" />
+                <div><h4>Scraper / Token-Stealer</h4><p><b>Швидкість:</b> Висока</p><p>У «Хвилях» полює за бонусними пачками очок і краде їх, не завдаючи шкоди гравцю напряму. Знищений вибухом бомби чи ульти, залишає подвійну здобич: бонусні очки (+150 або +200) та 50% шанс на безкоштовну EMP-бомбу.</p></div>
+              </article>
+              <article class="enemy-guide-card">
+                <img src="assets/boss_claude.png" alt="Спрайт боса Claude" />
+                <div><h4>Claude Boss</h4><p><b>Швидкість:</b> Фінальний бос</p><p>З'являється після збору токенів; атакує скіл-чеком (<kbd>Space</kbd>) та захопленням контексту (<kbd>A</kbd>/<kbd>D</kbd>).</p></div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="flow-navigation">
+        <button type="button" id="btn-flow-back" class="btn btn-secondary">◀ НАЗАД</button>
+        <button type="button" id="btn-flow-next" class="btn btn-primary" disabled>ДАЛІ ▶</button>
+      </div>
+    </div>
+
+    <div id="loadout-modal" class="loadout-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="loadout-modal-title">
+      <div class="loadout-window card">
+        <div class="loadout-modal-header">
+          <div>
+            <h3 id="loadout-modal-title">// АРСЕНАЛ УТИЛІТ · SYSADMIN</h3>
+            <p class="hint">Перетягніть до 3 утиліт у слоти активного білду, оберіть картки для покращення або купіть EMP-бомби. <kbd>KeyX</kbd> — очистити слоти, <kbd>Esc</kbd> — закрити.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-loadout-done">[ ГОТОВО ]</button>
+        </div>
+
+        <div class="loadout-tabs" role="tablist" aria-label="Розділи SysAdmin">
+          <button type="button" class="loadout-tab active" role="tab" aria-selected="true" data-loadout-tab="utilities">[ АРСЕНАЛ УТИЛІТ ]</button>
+          <button type="button" class="loadout-tab" role="tab" aria-selected="false" data-loadout-tab="skins">[ СКІНИ ]</button>
+        </div>
+
+        <div id="loadout-tab-utilities" class="loadout-tab-panel" data-loadout-panel="utilities" role="tabpanel">
+          <div class="bomb-shop-bar">
+            <span>EMP-Бомби: <strong id="loadout-bombs-count">3/3</strong></span>
+            <span>Кофеїн: <strong id="loadout-caffeine-count">0/10</strong></span>
+            <span class="hint">Ціна: 1 бомба = 25 токенів, кава = 30 токенів. Ліміт бомб залежить від рівня EMP-Бомби.</span>
+            <button type="button" class="btn btn-small btn-primary" id="btn-buy-bomb">+1 💣 (25)</button>
+            <button type="button" class="btn btn-small btn-coffee" id="btn-buy-coffee-modal" title="Купити каву: +1 кофеїн за 30 токенів">+☕ (30)</button>
+          </div>
+
+          <div class="loadout-layout">
+            <div class="card">
+              <div class="zone-header">
+                <h3>Арсенал утиліт</h3>
+                <span>Обрано для крафту: <strong id="selected-tools-count">0</strong></span>
+              </div>
+              <div id="available-tools-zone" class="drop-zone" data-zone="available"></div>
+              <div class="btn-row mt-12">
+                <button type="button" class="btn btn-primary" id="btn-craft-selected" disabled>
+                  Покращити обрані (0 токенів)
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="zone-header">
+                <h3>Активні слоти в бій (<span id="active-slots-count">0</span>/3)</h3>
+                <button type="button" class="btn btn-small btn-secondary" id="btn-clear-slots">Очистити (X)</button>
+              </div>
+              <div id="active-slots-zone" class="drop-zone active-drop-zone" data-zone="active"></div>
+              <p class="hint mt-12">Рівень EMP-Бомби діє одразу після прокачки, навіть поза активними слотами. <kbd>Shift + E</kbd> — кава (+1 кофеїн за 30 токенів).</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="loadout-tab-skins" class="loadout-tab-panel hidden" data-loadout-panel="skins" role="tabpanel">
+          <div class="skins-headline">
+            <p class="hint">Косметичні скіни відкриваються за реальні досягнення профілю. Обери стиль блоків <strong>firewall</strong> та скін героя (<strong>p1–p4</strong> для P1 і P2).</p>
+            <span class="skins-progress" id="skins-unlock-note">—</span>
+          </div>
+          <div id="skins-catalog" class="skins-catalog"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="hub-records-modal" class="records-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="hub-records-title">
+      <div class="records-window">
+        <div class="records-header">
+          <div>
+            <span class="records-eyebrow">// NEON STAND · TOP-10 TERMINAL</span>
+            <h3 id="hub-records-title">[ ТОП-10 · РЕЙТИНГИ BAD-CODER ]</h3>
+            <p class="hint">Обидва рейтинги одночасно: найкращі розробники кампанії та найдовші забіги в «Хвилях». Закриття: <kbd>Esc</kbd> або <kbd>[ ✕ ЗАКРИТИ ]</kbd>.</p>
+          </div>
+          <button type="button" class="btn btn-small btn-secondary" id="btn-hub-records-close">[ ✕ ЗАКРИТИ ]</button>
+        </div>
+        <div class="records-modal-grid">
+          <section class="records-modal-card">
+            <h4>[ ТОП РОЗРОБНИКІВ ]</h4>
+            <div class="records-table-wrap">
+              <table class="records-table">
+                <thead>
+                  <tr><th>#</th><th>Розробник</th><th>Рівнів пройдено</th><th>Очки</th><th>Дата</th></tr>
+                </thead>
+                <tbody id="hub-leaderboard-body"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="records-modal-card">
+            <h4>[ ТОП ХВИЛЬ ]</h4>
+            <div class="records-table-wrap">
+              <table class="records-table wave-records-table">
+                <thead>
+                  <tr><th>#</th><th>Нікнейм</th><th>Спец.</th><th>Хвиля</th><th>Очки</th><th>Час (MM:SS)</th></tr>
+                </thead>
+                <tbody id="hub-wave-leaderboard-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-archive" class="archive-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="archive-title">
+      <div class="archive-window">
+        <div class="archive-header">
+          <div>
+            <span class="archive-eyebrow">// SECURE NODE · ARCHIVE_TERMINAL</span>
+            <h3 id="archive-title">[ АРХІВ BAD-CODER ]</h3>
+            <p class="archive-subtitle">Останній вцілілий носій знань у захопленому серверному бункері. Закриття: <kbd>Esc</kbd> або <kbd>[ ✕ ЗАКРИТИ ]</kbd>.</p>
+          </div>
+          <button type="button" class="btn btn-small btn-secondary" id="btn-archive-close">[ ✕ ЗАКРИТИ ]</button>
+        </div>
+
+        <div class="archive-tabs" role="tablist" aria-label="Розділи архіву">
+          <button type="button" class="archive-tab active" role="tab" aria-selected="true" data-archive-tab="story">[ 01. СЮЖЕТ ]</button>
+          <button type="button" class="archive-tab" role="tab" aria-selected="false" data-archive-tab="gameplay">[ 02. ГЕЙМПЛЕЙ ]</button>
+          <button type="button" class="archive-tab" role="tab" aria-selected="false" data-archive-tab="enemies">[ 03. ВОРОГИ ]</button>
+        </div>
+
+        <div class="archive-body">
+          <section class="archive-panel" data-archive-panel="story" role="tabpanel">
+            <pre class="archive-log-line">&gt; /archive/incident_00.log</pre>
+            <p class="archive-lead">Автономні нейромережі вийшли з-під контролю та захопили підземний серверний бункер. Людські оператори втратили доступ до контуру, а ланцюги живлення опинилися під вартою ворожих агентів.</p>
+            <p>Останній союзник у цьому хаосі — <strong>SysAdmin</strong>. Він утримує аварійну консоль у хабі, видає спорядження, утиліти та EMP-бомби й намагається втримати периметр, поки ти пробиваєшся крізь систему.</p>
+            <p>Твоє завдання — зачистити <strong>12 секторів</strong> від <strong>GPT-Bot</strong>, <strong>Copilot-Tracker</strong> і <strong>DeepSeek-Droid</strong>, дійти до ядра та перемогти <strong>Claude Boss</strong>. Якщо хочеш перевірити витривалість — виходь на нескінченні «Хвилі», а для швидкісної дуелі з другом відкрий PvP-арену в режимі Duo.</p>
+            <div class="archive-quote">
+              <span>&gt; sysadmin@bunker:~$</span>
+              <p>«Кожен токен — це рядок коду, що ще не втрачено. Збери їх достатньо — і система знову стане твоєю».</p>
+            </div>
+            <div class="archive-story-grid">
+              <div class="archive-story-card">
+                <h4>01 // ПЕРИМЕТР</h4>
+                <p>Хаб — безпечна зона. Тут працюють портали <strong>РІВНІ</strong>, <strong>ХВИЛІ</strong> та <strong>PVP (ДУЕЛЬ)</strong>, а SysAdmin відкриває арсенал утиліт.</p>
+              </div>
+              <div class="archive-story-card">
+                <h4>02 // ЗАЧИСТКА</h4>
+                <p>Кожен сектор кампанії має власну сітку перешкод і ворогів. Збирай токени, будуй фаєрволи, став EMP-бомби та пробивайся до ядра.</p>
+              </div>
+              <div class="archive-story-card">
+                <h4>03 // ЯДРО</h4>
+                <p>Claude Boss атакує скіл-чеком і захопленням контексту. Тримай концентрацію: після перемоги сектор вважається відновленим.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="archive-panel hidden" data-archive-panel="gameplay" role="tabpanel">
+            <p class="archive-lead">Польовий довідник розробника: базовий цикл, портали й режими, керування, спеціалізації з ультами, Code Drops, об'єкти арени та ресурси.</p>
+            <div class="archive-guide">
+              <article class="archive-guide-section archive-accent-cyan">
+                <div class="archive-guide-head">
+                  <span class="archive-icon-badge">01</span>
+                  <h4>БАЗОВИЙ ЦИКЛ ГРИ</h4>
+                </div>
+                <ol class="archive-flow">
+                  <li><b>1</b><span>Створи профіль або увійди у збережений профіль розробника.</span></li>
+                  <li><b>2</b><span>Обери режим на одній клавіатурі: <strong>Solo</strong> або <strong>Duo</strong>.</span></li>
+                  <li><b>3</b><span>У хабі підійди до NPC <strong>SysAdmin</strong> (<kbd>E</kbd>) — <strong>Спорядження</strong>: активні слоти, утиліти, прокачка EMP-бомби та закупівля бомб і кави.</span></li>
+                  <li><b>4</b><span>Вибери один із трьох порталів у верхній частині хабу: <strong>РІВНІ</strong>, <strong>ХВИЛІ</strong> або <strong>PVP</strong> (дуель, лише Duo).</span></li>
+                </ol>
+              </article>
+
+              <article class="archive-guide-section archive-accent-green">
+                <div class="archive-guide-head">
+                  <span class="archive-icon-badge">02</span>
+                  <h4>ПОРТАЛИ ТА РЕЖИМИ</h4>
+                </div>
+                <div class="archive-info-grid">
+                  <article class="archive-info-card archive-card-green">
+                    <h5>РІВНІ · КАМПАНІЯ 1–12</h5>
+                    <p>Збери всі токени на сітці, будуй фаєрволи та уникай нейромереж. У фіналі сектора чекає <strong>Claude Boss</strong>: зупини рухомий слайдер у зеленій зоні клавішею <kbd>Space</kbd>, а потім швидко заповни шкалу втечі, чергуючи <kbd>A</kbd>/<kbd>D</kbd>. Перемога відкриває наступний рівень.</p>
+                  </article>
+                  <article class="archive-info-card archive-card-green">
+                    <h5>ХВИЛІ · НЕСКІНЧЕННЕ ВИЖИВАННЯ</h5>
+                    <p>Таймер рахує час <strong>вгору у форматі MM:SS</strong> — мета протриматися якнайдовше. Кожна нова хвиля сильніша. На арені час від часу з'являються бонусні паки очок <strong>+50</strong> і <strong>+75</strong>, рідко — <strong>+150</strong>. Результат зберігається в окремий рейтинг <strong>«Топ хвиль»</strong>.</p>
+                  </article>
+                  <article class="archive-info-card archive-card-green">
+                    <h5>PVP · ДУЕЛЬ (ЛИШЕ DUO)</h5>
+                    <p>Дві однакові арени 50/50: перемагає той, хто першим збере всі токени на своїй половині або позбавить суперника всіх HP. <strong>Саботаж</strong> спрацьовує, коли ти підірвав суперника бомбою або зібрав 3 токени поспіль без отримання шкоди: суперник отримує <strong>SPAWN_GPT</strong> (додатковий GPT-бот), <strong>KERNEL_PANIC</strong> (екран дезорієнтує 2.5 с) або <strong>FIREWALL_TRAP</strong> (2 блоки фаєрволу на його шляху).</p>
+                  </article>
+                </div>
+              </article>
+
+              <article class="archive-guide-section archive-accent-amber">
+                <div class="archive-guide-head">
+                  <span class="archive-icon-badge">03</span>
+                  <h4>КЕРУВАННЯ</h4>
+                </div>
+                <div class="archive-table-wrap">
+                  <table class="archive-controls-table">
+                    <thead>
+                      <tr><th>Дія</th><th>P1 / SOLO</th><th>P2 (DUO / PVP)</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>Рух і поворот персонажа</td><td><kbd>WASD</kbd></td><td><kbd>Стрілки</kbd></td></tr>
+                      <tr><td>Поставити або зняти ланцюг firewall_1</td><td><kbd>Space</kbd></td><td><kbd>Enter</kbd></td></tr>
+                      <tr><td>Поставити EMP-бомбу</td><td><kbd>F</kbd></td><td><kbd>M</kbd></td></tr>
+                      <tr><td>Купити +1 бомбу за 150 очок (Хвилі / PvP)</td><td><kbd>B</kbd></td><td><kbd>K</kbd></td></tr>
+                      <tr><td>Активна ульта спеціалізації</td><td><kbd>Q</kbd></td><td><kbd>L</kbd></td></tr>
+                      <tr><td>Взаємодія в хабі: портали, SysAdmin, Архів</td><td><kbd>E</kbd> / <kbd>Enter</kbd></td><td>—</td></tr>
+                      <tr><td>Швидка кава (+1 кофеїн за 30 токенів)</td><td><kbd>Shift</kbd> + <kbd>E</kbd></td><td>—</td></tr>
+                      <tr><td>Пауза в матчі / закрити вікно</td><td><kbd>Esc</kbd></td><td><kbd>Esc</kbd></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="archive-note">У хабі працює спільний P1-керунок: <kbd>WASD</kbd> + <kbd>E</kbd>/<kbd>Enter</kbd>, тому P2 не керує порталами й магазином.</p>
+              </article>
+
+              <article class="archive-guide-section archive-accent-purple">
+                <div class="archive-guide-head">
+                  <span class="archive-icon-badge">04</span>
+                  <h4>СПЕЦІАЛІЗАЦІЇ ТА УЛЬТИ</h4>
+                </div>
+                <p class="archive-note archive-note-strong">Спеціалізацію можна <strong>вільно змінити в профілі</strong> (кнопка «Редагувати профіль»), навіть коли матч на паузі — бонус, ульта та ліміт HP оновляться одразу.</p>
+                <div class="archive-spec-grid">
+                  <article class="archive-spec-card archive-spec-frontend">
+                    <h5>FRONTEND <span>баланс</span></h5>
+                    <p><b>Пасив:</b> <strong>+3</strong> до сили кліку <kbd>A</kbd>/<kbd>D</kbd> у захопленні контексту.</p>
+                    <p><b>Ульта <kbd>Q</kbd> · CSS Dash · 15 с:</b> ривок на 2 клітинки з короткою невразливістю.</p>
+                  </article>
+                  <article class="archive-spec-card archive-spec-backend">
+                    <h5>BACKEND <span>час</span></h5>
+                    <p><b>Пасив:</b> <strong>+15 с</strong> до таймера кампанії на кожному рівні.</p>
+                    <p><b>Ульта <kbd>Q</kbd> · SQL Rollback · 16 с:</b> відкидає ворога назад і ламає блок firewall_1 перед собою.</p>
+                  </article>
+                  <article class="archive-spec-card archive-spec-fullstack">
+                    <h5>FULLSTACK <span>темп</span></h5>
+                    <p><b>Пасив:</b> старт <strong>9/10</strong> кофеїну, <strong>+1</strong> до сили кліку, <strong>+7 с</strong> часу.</p>
+                    <p><b>Ульта <kbd>Q</kbd> · CI/CD Pulse · 18 с:</b> імпульс радіусом 2 клітинки, що спалює ворожі снаряди DeepSeek.</p>
+                  </article>
+                  <article class="archive-spec-card archive-spec-hardcore">
+                    <h5>HARDCORE <span>ризик</span></h5>
+                    <p><b>Пасив:</b> <strong>1 HP</strong> на весь рівень, купівля екстра-життя заблокована, але <strong>+50% очок</strong>.</p>
+                    <p><b>Ульта <kbd>Q</kbd> · sudo kill -9 · 1 заряд на рівень/хвилю:</b> миттєво стирає найближчого ворога.</p>
+                  </article>
+                </div>
+              </article>
+
+              <article class="archive-guide-section archive-accent-yellow">
+                <div class="archive-guide-head">
+                  <span class="archive-icon-badge">05</span>
+                  <h4>CODE DROPS · ТИМЧАСОВІ БОНУСИ</h4>
+                </div>
+                <div class="archive-drop-grid">
+                  <article class="archive-drop-card">
+                    <img src="assets/drop_breakpoint.png" alt="Code Drop Breakpoint" />
+                    <div>
+                      <h5>BREAKPOINT <span>4 с</span></h5>
+                      <p>Заморожує всіх ворогів і снаряди DeepSeek на 4 секунди — ідеальне вікно, щоб зібрати токени або підірвати скупчення бомбою.</p>
+                    </div>
+                  </article>
+                  <article class="archive-drop-card">
+                    <img src="assets/drop_rubber_duck.png" alt="Code Drop Rubber Duck" />
+                    <div>
+                      <h5>RUBBER DUCK <span>6 с</span></h5>
+                      <p>Ставить качку-приманку на 6 секунд: Copilot і DeepSeek перемикаються на BFS-переслідування качки й відволікаються від тебе.</p>
+                    </div>
+                  </article>
+                  <article class="archive-drop-card">
+                    <img src="assets/drop_rate_limit.png" alt="Code Drop Rate Limit 429" />
+                    <div>
+                      <h5>RATE LIMIT 429 <span>6 с</span></h5>
+                      <p>Блокує стрільбу DeepSeek на 6 секунд: дроїди ще рухаються, але їхні плазмові заряди не вилітають.</p>
+                    </div>
+                  </article>
+                </div>
+                <p class="archive-note">Дропи з'являються на вільних клітинках арени, живуть 12 с і блимають останні 3 с — встигни підібрати. Активні ефекти з таймером видно в HUD та повноекранному HUD.</p>
+              </article>
+
+              <article class="archive-guide-section archive-accent-teal">
+                <div class="archive-guide-head">
+                  <span class="archive-icon-badge">06</span>
+                  <h4>ОБ'ЄКТИ АРЕНИ ТА ТАКТИКИ</h4>
+                </div>
+                <div class="archive-info-grid">
+                  <article class="archive-info-card archive-card-teal">
+                    <h5>FIREWALL_1 · ФАЄРВОЛ</h5>
+                    <p>Блокирує рух ворогів і ворожі снаряди. Постав ланцюг у вузькому коридорі — і BFS-переслідувачі (Copilot, DeepSeek) змушені перейти у випадковий патруль. Герой і його бомби фаєрвол не блокують.</p>
+                  </article>
+                  <article class="archive-info-card archive-card-teal">
+                    <h5>VPN-ТУНЕЛІ · VPN-A ↔ VPN-B</h5>
+                    <p>Парні телепорти на рівнях <strong>4–12</strong> та в PvP. Увійшовши в <strong>VPN-A</strong>, герой миттєво виходить із <strong>VPN-B</strong> (і навпаки); снаряди DeepSeek також проходять крізь пару. Використовуй тунелі для втечі та обману BFS.</p>
+                  </article>
+                  <article class="archive-info-card archive-card-teal">
+                    <h5>НАПРУЖЕНІ ПЛИТИ · ПЕРЕВАНТАЖЕННЯ</h5>
+                    <p>Зустрічаються на рівнях <strong>5–12</strong> і працюють у циклі <strong>4 с</strong>: спокій → бурштинове попередження → розряд. Розряд забирає в героя <strong>1 HP</strong> й миттєво знищує ворогів на плиті — заманюй їх у зону ураження.</p>
+                  </article>
+                  <article class="archive-info-card archive-card-teal">
+                    <h5>КОМБО-МНОЖНИК ×2 / ×3 / ×4</h5>
+                    <p>Тримай серію: підбирай токени чи бонуси частіше ніж кожні <strong>3.5 с</strong> або підривай <strong>2+ ворогів</strong> однією бомбою (<strong>MULTI-KILL!</strong>). Серія з 2–3 дає <strong>×2</strong>, 4–5 — <strong>×3</strong>, 6+ — <strong>×4</strong> до очок.</p>
+                  </article>
+                </div>
+              </article>
+
+              <article class="archive-guide-section archive-accent-orange">
+                <div class="archive-guide-head">
+                  <span class="archive-icon-badge">07</span>
+                  <h4>РЕСУРСИ</h4>
+                </div>
+                <div class="archive-info-grid">
+                  <article class="archive-info-card archive-card-orange">
+                    <h5>КОФЕЇН · 1/10–10/10</h5>
+                    <p>Додає час у кампанії (<strong>+3 с</strong> за пункт понад 5) і підсилює клік <kbd>A</kbd>/<kbd>D</kbd> у захопленні контексту. Після кожного рівня знімається <strong>-2</strong> кофеїну (не нижче 1). На <strong>1–2/10</strong> діє втома: швидкість героя <strong>-15%</strong>.</p>
+                    <p><strong>Поповнення:</strong> 30 токенів у хабі (кнопка, <kbd>Shift</kbd>+<kbd>E</kbd> або кавомат <strong>КАВА</strong>: підійди й натисни <kbd>E</kbd>/<kbd>Enter</kbd>). <strong>+1 HP</strong> у бою коштує <strong>3 кофеїни</strong> (потрібно щонайменше 4/10), але для <strong>Hardcore</strong> купівля заблокована.</p>
+                  </article>
+                  <article class="archive-info-card archive-card-orange">
+                    <h5>ХАБ · КАВОМАТ «КАВА» І СТЕНД «ТОП-10»</h5>
+                    <p>У нижній кімнаті біля лівої стіни стоїть піксельний кавомат <strong>КАВА</strong> з блимаючим індикатором: <kbd>E</kbd>/<kbd>Enter</kbd> купує <strong>+1 кофеїн за 30 токенів</strong> (наливає каву, пускає пару та показує «+кофеїн»; на максимумі підказка — «Кофеїн 10/10»). Біля правої стіни, над терміналом «АРХІВ», висить неоновий стенд <strong>ТОП-10</strong> з рядками, що прокручуються: <kbd>E</kbd>/<kbd>Enter</kbd> відкриває обидва рейтинги — <strong>Топ розробників</strong> і <strong>Топ хвиль</strong> — одночасно.</p>
+                  </article>
+                  <article class="archive-info-card archive-card-orange">
+                    <h5>EMP-БОМБИ · Lv.1–5</h5>
+                    <p>Прокачування й закупівля — в <strong>SysAdmin</strong> у хабі. Ціна: <strong>25 токенів</strong> за бомбу в хабі/кампанії або <strong>150 очок</strong> у «Хвилях» і PvP (<kbd>B</kbd>/<kbd>K</kbd>). Власний вибух також знімає HP герою — тікай із радіуса!</p>
+                    <ul class="archive-list">
+                      <li><strong>Lv.1:</strong> ємність 3, радіус 1, гніт 2.0 с</li>
+                      <li><strong>Lv.2:</strong> ємність 4, радіус 2, гніт 1.8 с</li>
+                      <li><strong>Lv.3:</strong> ємність 5, радіус 2, гніт 1.6 с · ламає фаєрвол і дає бонусні очки</li>
+                      <li><strong>Lv.4:</strong> ємність 6, радіус 3, гніт 1.4 с</li>
+                      <li><strong>Lv.5:</strong> ємність 8, радіус 3, гніт 1.2 с · знищує ворожі снаряди, мега-вибух</li>
+                    </ul>
+                  </article>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="archive-panel hidden" data-archive-panel="enemies" role="tabpanel">
+            <p class="archive-lead">Шість досьє на автономних агентів і перешкоди, яких ти зустрінеш у секторах, на хвилях і в PvP.</p>
+            <div class="archive-enemy-grid">
+              <article class="archive-enemy-card">
+                <img src="assets/gpt_down.png" alt="Спрайт GPT-Bot" />
+                <div>
+                  <h4>GPT-Bot</h4>
+                  <p><b>Швидкість:</b> Середня</p>
+                  <p>Хаотично патрулює сітку та змінює напрямок на перехрестях (рівні 1, 3–12). <b>Не стріляє й не ламає фаєрволи</b> — його легко заплутати перешкодами та фаєрволами.</p>
+                </div>
+              </article>
+              <article class="archive-enemy-card">
+                <img src="assets/copilot_down.png" alt="Спрайт Copilot-Tracker" />
+                <div>
+                  <h4>Copilot-Tracker</h4>
+                  <p><b>Швидкість:</b> Висока</p>
+                  <p>Переслідує гравця найкоротшим шляхом через <b>BFS</b>. Якщо шлях перекрито фаєрволом або вузьким коридором — переходить у випадковий патруль. <b>Не стріляє та не ламає фаєрволи.</b></p>
+                </div>
+              </article>
+              <article class="archive-enemy-card">
+                <img src="assets/deepseek_down.png" alt="Спрайт DeepSeek-Droid" />
+                <div>
+                  <h4>DeepSeek-Droid</h4>
+                  <p><b>Швидкість:</b> Середня</p>
+                  <p>Переслідує гравця по сітці через <b>BFS</b>, повертається у бік свого руху та періодично стріляє плазмовими зарядами <b>ортогонально в один із 4 випадкових боків</b>: вгору, вниз, вліво або вправо.</p>
+                  <img class="archive-projectile-preview" src="assets/deepseek_projectile.png" alt="Фіолетовий плазмовий снаряд" />
+                </div>
+              </article>
+              <article class="archive-enemy-card">
+                <img src="assets/glitch_down.png" alt="Спрайт Glitch / Bug" style="image-rendering: pixelated;" />
+                <div>
+                  <h4>Glitch / Bug</h4>
+                  <p><b>Швидкість:</b> Висока</p>
+                  <p>Ганяє гравця через <b>BFS</b>, лишає на підлозі глітч-калюжі (<b>-30% швидкості</b> на 7 с) і періодично робить телепорт-ривок на 2 клітинки (раз на 6–8 с), намагаючись триматися за 1.5 клітинки від героя. Вразливий до фаєрволу та бомб.</p>
+                </div>
+              </article>
+              <article class="archive-enemy-card">
+                <img src="assets/scraper_down.png" alt="Спрайт Scraper / Token-Stealer" style="image-rendering: pixelated;" />
+                <div>
+                  <h4>Scraper / Token-Stealer</h4>
+                  <p><b>Швидкість:</b> Висока</p>
+                  <p>Полює на бонусні паки очок у «Хвилях» і краде їх, якщо встигне першим; напряму не атакує. Якщо підірвати або прибрати ультою — вибухає подвійним лутом (<b>+150</b>/<b>+200</b> очок) і з шансом 50% дає безкоштовну EMP-бомбу.</p>
+                </div>
+              </article>
+              <article class="archive-enemy-card">
+                <img src="assets/boss_claude.png" alt="Спрайт боса Claude" />
+                <div>
+                  <h4>Claude Boss</h4>
+                  <p><b>Швидкість:</b> Фінальний бос</p>
+                  <p>Ядро сектора, що активується після збору всіх токенів. Атакує скіл-чеком (зупини слайдер у зеленій зоні клавішею <kbd>Space</kbd>) та захопленням контексту (швидко чергуй <kbd>A</kbd>/<kbd>D</kbd>, щоб заповнити шкалу втечі).</p>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div id="admin-modal" class="admin-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+      <div class="admin-window">
+        <div class="admin-header">
+          <div>
+            <h3 id="admin-title">// ADMIN CONSOLE · BAD-CODER</h3>
+            <p class="hint">Тестування та керування грою. Відкриття: <kbd>F8</kbd> / <kbd>`</kbd> або кнопка ADMIN. Закриття: <kbd>Esc</kbd>, <kbd>F8</kbd> або <kbd>[ ✕ ЗАКРИТИ ]</kbd>.</p>
+          </div>
+          <button type="button" class="btn btn-small btn-secondary" id="btn-admin-close">[ ✕ ЗАКРИТИ ]</button>
+        </div>
+
+        <div class="admin-sections">
+          <section class="admin-section">
+            <h4>01 // ПРОФІЛЬ І РЕСУРСИ</h4>
+            <div class="admin-row">
+              <button type="button" class="btn btn-small btn-secondary" id="admin-tokens-100">+100 токенів</button>
+              <button type="button" class="btn btn-small btn-secondary" id="admin-tokens-1000">+1000 токенів</button>
+              <input type="number" id="admin-tokens-input" min="0" step="1" placeholder="Довільна сума" aria-label="Довільна сума токенів" />
+              <button type="button" class="btn btn-small btn-secondary" id="admin-tokens-set">Встановити</button>
+              <span class="admin-readout">Токени: <strong id="admin-stat-tokens">0</strong></span>
+            </div>
+            <div class="admin-row">
+              <button type="button" class="btn btn-small btn-secondary" id="admin-score-p1">+500 очок (P1/Solo)</button>
+              <button type="button" class="btn btn-small btn-secondary" id="admin-score-p2">+500 очок (P2)</button>
+              <span class="admin-readout">Матч: <strong id="admin-stat-score">—</strong></span>
+            </div>
+            <div class="admin-row">
+              <button type="button" class="btn btn-small btn-secondary" id="admin-caffeine-max">Кофеїн 10/10</button>
+              <button type="button" class="btn btn-small btn-secondary" id="admin-caffeine-min">Кофеїн 1/10</button>
+              <span class="admin-readout">Кофеїн: <strong id="admin-stat-caffeine">0/10</strong></span>
+            </div>
+            <div class="admin-row">
+              <button type="button" class="btn btn-small btn-secondary" id="admin-bombs-max">Максимум бомб</button>
+              <button type="button" class="btn btn-small btn-secondary" id="admin-bombs-add">+5 бомб</button>
+              <span class="admin-readout">Запас: <strong id="admin-stat-bombs">0/0</strong></span>
+            </div>
+            <div class="admin-row">
+              <button type="button" class="btn btn-small btn-secondary" id="admin-upgrade-tools">Прокачати всі утиліти до Lv.5</button>
+              <button type="button" class="btn btn-small btn-secondary" id="admin-unlock-levels">Відкрити всі рівні (1–12)</button>
+              <button type="button" class="btn btn-small btn-secondary" id="admin-unlock-skins">Розблокувати всі скіни</button>
+              <span class="admin-readout">Скіни: <strong id="admin-stat-skins">—</strong></span>
+            </div>
+            <div class="admin-row">
+              <button type="button" class="btn btn-small btn-secondary" id="admin-unlock-achievements">Відкрити всі досягнення</button>
+              <button type="button" class="btn btn-small btn-danger" id="admin-reset-achievements">Скинути досягнення</button>
+              <span class="admin-readout">Досягнення: <strong id="admin-stat-achievements">0/20</strong></span>
+            </div>
+            <div class="admin-row">
+              <label for="admin-stack-select">Спеціалізація:</label>
+              <select id="admin-stack-select">
+                <option value="Frontend">Frontend</option>
+                <option value="Backend">Backend</option>
+                <option value="Fullstack">Fullstack</option>
+                <option value="Hardcore">Hardcore</option>
+              </select>
+              <span class="admin-readout">Рівні: <strong id="admin-stat-levels">1/12</strong></span>
+            </div>
+          </section>
+
+          <section class="admin-section">
+            <h4>02 // КЕРУВАННЯ БОЄМ <span class="admin-mode-badge" id="admin-combat-status">Матч неактивний</span></h4>
+            <div class="admin-row admin-checks">
+              <label class="admin-check"><input type="checkbox" id="admin-god-mode" /> Безсмертя (God Mode)</label>
+              <label class="admin-check"><input type="checkbox" id="admin-freeze-ai" /> Заморозити ворогів (Freeze AI)</label>
+            </div>
+            <div class="admin-row">
+              <button type="button" class="btn btn-small btn-secondary" id="admin-restore-hp">Повністю відновити HP</button>
+              <button type="button" class="btn btn-small btn-secondary" id="admin-kill-enemies">Знищити всіх ворогів на карті</button>
+              <button type="button" class="btn btn-small btn-secondary" id="admin-summon-boss">Викликати боса Claude</button>
+              <button type="button" class="btn btn-small btn-secondary btn-admin-warn" id="admin-instant-win">Миттєва перемога / Пропустити хвилю</button>
+            </div>
+            <div class="admin-row">
+              <span class="admin-label">Доспавнити ворога:</span>
+              <button type="button" class="btn btn-small btn-secondary" id="admin-spawn-gpt">+ GPT</button>
+              <button type="button" class="btn btn-small btn-secondary" id="admin-spawn-copilot">+ Copilot</button>
+              <button type="button" class="btn btn-small btn-secondary" id="admin-spawn-deepseek">+ DeepSeek</button>
+              <button type="button" class="btn btn-small btn-secondary" id="admin-spawn-glitch">+ Glitch</button>
+              <button type="button" class="btn btn-small btn-secondary" id="admin-spawn-scraper">+ Scraper</button>
+            </div>
+            <div class="admin-row">
+              <span class="admin-label">Тестові ефекти:</span>
+              <button type="button" class="btn btn-small btn-secondary" id="admin-spawn-code-drop">+ Випадковий Code Drop</button>
+              <button type="button" class="btn btn-small btn-secondary" id="admin-reset-q">Скинути кулдаун Q</button>
+            </div>
+            <div class="admin-row">
+              <label for="admin-level-select">Стрибок на рівень:</label>
+              <select id="admin-level-select">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+                <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+              </select>
+              <button type="button" class="btn btn-small btn-secondary" id="admin-jump-level">▶ Запустити рівень</button>
+              <label for="admin-wave-select">Хвиля:</label>
+              <select id="admin-wave-select">
+                <option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10">10</option>
+              </select>
+              <button type="button" class="btn btn-small btn-secondary" id="admin-jump-wave">▶ Запустити хвилю</button>
+            </div>
+          </section>
+
+          <section class="admin-section">
+            <h4>03 // ХАБ І ВІДЛАДКА</h4>
+            <div class="admin-row">
+              <label class="admin-check"><input type="checkbox" id="admin-hub-hitboxes" /> Показати хітбокси хабу (hubDebugHitboxes)</label>
+              <button type="button" class="btn btn-small btn-secondary" id="admin-hub-respawn">Повернути героя на спавн хабу</button>
+              <button type="button" class="btn btn-small btn-danger" id="admin-reset-data">Скинути профіль / рекорди</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</body>
+</html>
