@@ -257,7 +257,12 @@ function handleHubInteraction() {
 function handleHubKeyDown(e) {
   if (!isHubActive()) return;
   if (typeof isAdminMenuOpen === "function" && isAdminMenuOpen()) return;
+  if (e.target && (e.target.matches?.("input, textarea, select") || e.target.isContentEditable)) return;
   const code = e.code;
+  if (code === "Space" || e.key === " ") {
+    e.preventDefault();
+    return;
+  }
   const movementKeys = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
   if (movementKeys.includes(code)) {
     hub.keys.add(code);

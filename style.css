@@ -38,6 +38,8 @@ body {
   font-family: var(--font-sans);
   line-height: 1.5;
   min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
   transition: background-color 0.25s, color 0.25s;
 }
 
@@ -656,11 +658,17 @@ input[type="color"] {
 }
 
 .canvas-wrapper {
+  --arena-ratio: 1.5;
+  --arena-chrome: 230px;
   position: relative;
   display: flex;
   justify-content: center;
-  width:100%;
-  aspect-ratio:3 / 2;
+  align-items: center;
+  width: min(100%, 96vw, calc(max(240px, 100vh - var(--arena-chrome)) * var(--arena-ratio)));
+  width: min(100%, 96vw, calc(max(240px, 100dvh - var(--arena-chrome)) * var(--arena-ratio)));
+  max-width: 100%;
+  margin: 0 auto;
+  aspect-ratio: 3 / 2;
   background: #090d16;
   border-radius: 12px;
   border: 1px solid var(--border);
@@ -679,12 +687,12 @@ canvas {
 
 .canvas-wrapper:fullscreen,
 .canvas-wrapper.is-fullscreen {
-  width:100vw; height:100vh; max-width:none; aspect-ratio:auto; padding:0;
+  width:100vw; width:100dvw; height:100vh; height:100dvh; max-width:none; margin:0; aspect-ratio:auto; padding:0;
   background:#070b0e; border:0; border-radius:0; display:flex; justify-content:center; align-items:center;
 }
 .canvas-wrapper:fullscreen canvas,
 .canvas-wrapper.is-fullscreen canvas {
-  width:auto; height:auto; max-width:100vw; max-height:100vh;
+  width:100%; height:100%; max-width:100vw; max-width:100dvw; max-height:100vh; max-height:100dvh;
   object-fit:contain; image-rendering:pixelated;
 }
 .canvas-fs-hud { position:absolute; inset:0; z-index:5; display:flex; justify-content:space-between; align-items:flex-start; padding:14px; pointer-events:none; }
@@ -1304,7 +1312,12 @@ body.auth-mode .game-flow { display:none !important; }
 .pvp-result-times strong { color:var(--accent); }
 .pvp-result .btn-row { justify-content:center; }
 .canvas-wrapper.is-pvp .canvas-fs-stats { display:none; }
-.canvas-wrapper.is-pvp .canvas-fs-hud { justify-content:flex-end; }
+.canvas-wrapper.is-pvp .canvas-fs-hud { justify-content:center; align-items:flex-start; z-index:7; }
+.canvas-wrapper.is-pvp .canvas-fs-actions {
+  flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center;
+  gap:6px; padding:6px 8px; max-width:calc(100% - 20px);
+}
+.canvas-wrapper.is-pvp .canvas-fs-actions .btn { padding:5px 10px; font-size:.7rem; }
 
 /* ==========================================
    8.1. НОВІ БОЙОВІ СИСТЕМИ: ЗДІБНОСТІ, ЕФЕКТИ, КОМБО, САБОТАЖ
@@ -2452,4 +2465,248 @@ body.auth-mode .game-flow { display:none !important; }
   .mode-card span { font-size:.86rem; }
   .loadout-tab { padding:8px 10px; font-size:.64rem; }
   .skin-preview { height:68px; }
+}
+
+/* ==========================================
+   14. АДАПТАЦІЯ ПІД НОУТБУКИ (VH / VW)
+   ========================================== */
+.topbar {
+  padding:clamp(6px, 1.1vh, 12px) clamp(12px, 2vw, 22px);
+  gap:clamp(8px, 1.2vw, 14px);
+}
+.brand { gap:clamp(8px, 1vw, 12px); }
+.brand-badge {
+  padding:clamp(5px, 0.8vh, 8px) clamp(7px, 0.9vw, 10px);
+  font-size:clamp(0.85rem, 1.3vw, 1.05rem);
+}
+.brand h1 { font-size:clamp(0.78rem, 1.25vw, 1rem) !important; line-height:1.35; }
+.subtitle { font-size:clamp(0.68rem, 0.95vw, 0.82rem); line-height:1.25; }
+.topbar-actions { gap:clamp(6px, 0.9vw, 10px); flex-wrap:wrap; }
+.hud-stats { gap:clamp(6px, 0.8vw, 10px); align-items:center; }
+.stat-pill { padding:clamp(4px, 0.65vh, 6px) clamp(8px, 1vw, 12px); font-size:clamp(0.72rem, 0.95vw, 0.84rem); }
+.profile-shortcut { min-width:clamp(36px, 4.8vh, 42px); min-height:clamp(36px, 4.8vh, 42px); padding:3px; }
+.profile-shortcut-avatar { width:clamp(26px, 3.6vh, 32px); height:clamp(26px, 3.6vh, 32px); }
+
+.container {
+  max-width:min(1260px, 96vw);
+  margin:clamp(6px, 1.2vh, 18px) auto;
+  padding:0 clamp(8px, 1.5vw, 20px) clamp(10px, 2vh, 28px);
+}
+.game-flow {
+  max-width:min(1260px, 96vw);
+  margin:0 auto;
+}
+
+body.auth-mode {
+  min-height:100vh;
+  min-height:100dvh;
+  padding:clamp(10px, 2vh, 24px);
+}
+body.auth-mode #section-profile > .section-header { margin:0 auto clamp(10px, 1.8vh, 18px); }
+body.auth-mode #profile-form { padding:clamp(14px, 2.4vh, 28px); }
+
+.mode-card {
+  min-height:clamp(120px, 24vh, 190px);
+  padding:clamp(14px, 2.4vh, 22px);
+  gap:clamp(10px, 2vh, 20px);
+}
+.level-grid { gap:clamp(8px, 1.3vh, 14px); }
+.level-card { min-height:clamp(76px, 14vh, 124px); }
+.level-number { font-size:clamp(1.35rem, 3.2vw, 2.3rem); }
+.flow-navigation { margin-top:clamp(10px, 2vh, 22px); }
+.flow-navigation .btn { min-height:clamp(38px, 5.4vh, 46px); }
+
+/* Хаб — гарантовано вміщає карту, шапку і легенду на екрані ноутбука */
+.hub-topbar {
+  padding:clamp(6px, 1vh, 12px) clamp(10px, 1.5vw, 18px);
+  margin-bottom:clamp(6px, 1vh, 12px);
+  gap:clamp(8px, 1.2vw, 14px);
+}
+.hub-topbar-info h2 {
+  font-size:clamp(0.7rem, 1.15vw, 0.92rem) !important;
+  line-height:1.35;
+  margin-bottom:2px;
+}
+.hub-topbar-info .hint {
+  font-size:clamp(0.66rem, 0.9vw, 0.8rem);
+  line-height:1.3;
+}
+.hub-stage { gap:clamp(5px, 0.9vh, 10px); }
+.hub-canvas-wrapper {
+  width:min(780px, 92vw, max(280px, calc(100vh - 205px)));
+  width:min(780px, 92vw, max(280px, calc(100dvh - 205px)));
+  max-width:100%;
+  aspect-ratio:1 / 1;
+}
+.hub-canvas-wrapper:fullscreen,
+.hub-canvas-wrapper.is-fullscreen {
+  position:fixed; inset:0; z-index:50;
+  width:100vw; width:100dvw; height:100vh; height:100dvh; max-width:none; margin:0;
+  aspect-ratio:auto !important; border:0; border-radius:0; box-shadow:none;
+  display:flex; justify-content:center; align-items:center; background:#070b0e;
+}
+.hub-canvas-wrapper:fullscreen #hub-canvas,
+.hub-canvas-wrapper.is-fullscreen #hub-canvas {
+  width:min(100vw, 100vh);
+  width:min(100dvw, 100dvh);
+  height:min(100vw, 100vh);
+  height:min(100dvw, 100dvh);
+  object-fit:contain;
+}
+.hub-fs-hud {
+  position:absolute; top:14px; right:14px; z-index:5;
+  display:flex; gap:8px; pointer-events:auto;
+}
+
+.level-header-row {
+  display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap;
+}
+
+/* Безшовний повноекранний режим усього ігрового циклу: хаб ↔ рівні ↔ арена (кампанія / хвилі / duo) */
+body.is-app-fullscreen:not(:has(#section-profile.active)) .topbar {
+  display:none;
+}
+body.is-app-fullscreen:not(:has(#section-profile.active)) .container {
+  max-width:none;
+  width:100%;
+  min-height:100vh;
+  min-height:100dvh;
+  margin:0;
+  padding:clamp(14px, 3vh, 32px) clamp(16px, 3vw, 40px);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+body.is-app-fullscreen:not(:has(#section-profile.active)) .game-flow {
+  width:100%;
+  max-width:min(1260px, 94vw);
+  margin:0 auto;
+}
+body.is-app-fullscreen .canvas-wrapper.is-fullscreen {
+  position:fixed;
+  inset:0;
+  z-index:50;
+  width:100vw;
+  width:100dvw;
+  height:100vh;
+  height:100dvh;
+  max-width:none;
+  margin:0;
+  aspect-ratio:auto !important;
+  border:0;
+  border-radius:0;
+  background:#070b0e;
+}
+body.is-app-fullscreen .canvas-wrapper.is-fullscreen canvas {
+  width:100%;
+  height:100%;
+  max-width:100vw;
+  max-width:100dvw;
+  max-height:100vh;
+  max-height:100dvh;
+  object-fit:contain;
+}
+body.is-app-fullscreen #step-hub > .hub-topbar,
+body.is-app-fullscreen #step-hub .hub-legend,
+body.is-app-fullscreen #step-arena > .section-header,
+body.is-app-fullscreen #step-arena .arena-controls,
+body.is-app-fullscreen #step-arena .struggle-panel {
+  display:none;
+}
+body.is-app-fullscreen #step-level .level-card {
+  min-height:clamp(108px, 18vh, 170px);
+}
+body.is-app-fullscreen #step-level .level-number {
+  font-size:clamp(1.8rem, 3.8vw, 3rem);
+}
+.hub-legend {
+  gap:4px clamp(8px, 1.2vw, 14px);
+  font-size:clamp(0.6rem, 0.82vw, 0.72rem);
+  line-height:1.3;
+}
+.hub-dialogue {
+  left:clamp(6px, 1vw, 12px);
+  right:clamp(6px, 1vw, 12px);
+  bottom:clamp(6px, 1vw, 12px);
+  padding:clamp(6px, 1vh, 10px) clamp(8px, 1.2vw, 12px);
+}
+#hub-dialogue-text {
+  min-height:2.2em;
+  font-size:clamp(0.66rem, 0.95vw, 0.8rem);
+  line-height:1.4;
+}
+
+/* Арена — компактний верхній HUD + динамічний розмір під vh/vw без обрізання */
+#step-arena > .section-header {
+  margin-bottom:clamp(4px, 0.9vh, 10px);
+}
+#step-arena > .section-header h2 {
+  font-size:clamp(0.7rem, 1.15vw, 0.92rem) !important;
+  line-height:1.35;
+  margin-bottom:2px;
+}
+#step-arena > .section-header .hint {
+  font-size:clamp(0.64rem, 0.85vw, 0.78rem);
+  line-height:1.3;
+}
+#step-arena .arena-controls {
+  padding:clamp(6px, 1vh, 12px) clamp(10px, 1.4vw, 16px);
+  margin-bottom:clamp(6px, 0.9vh, 10px);
+  gap:clamp(5px, 0.8vh, 8px);
+}
+#step-arena .arena-controls-row {
+  gap:clamp(5px, 0.7vw, 8px);
+}
+#step-arena .arena-controls-row .btn {
+  padding:clamp(5px, 0.7vh, 8px) clamp(6px, 1vw, 12px);
+  font-size:clamp(0.66rem, 0.9vw, 0.82rem);
+}
+#step-arena .arena-stats {
+  gap:clamp(4px, 0.6vw, 8px);
+}
+#step-arena .arena-indicator {
+  padding:clamp(2px, 0.45vh, 4px) clamp(6px, 0.7vw, 8px);
+  font-size:clamp(0.66rem, 0.88vw, 0.76rem);
+}
+#step-arena .struggle-panel {
+  padding:clamp(6px, 0.9vh, 10px) clamp(10px, 1.4vw, 16px);
+  margin-bottom:clamp(6px, 0.9vh, 10px);
+}
+#step-arena .struggle-header {
+  margin-bottom:5px;
+  font-size:clamp(0.68rem, 0.95vw, 0.84rem);
+}
+#step-arena:has(#struggle-panel:not(.hidden)) .canvas-wrapper {
+  --arena-chrome: 295px;
+}
+
+.loadout-window,
+.archive-window,
+.records-window,
+.admin-window,
+.enemy-guide-window {
+  max-height:92vh;
+  max-height:92dvh;
+}
+.loadout-backdrop,
+.archive-backdrop,
+.records-backdrop,
+.admin-backdrop,
+.enemy-guide-backdrop {
+  padding:clamp(8px, 1.8vh, 22px);
+}
+
+@media (max-height: 760px) {
+  .subtitle { display:none; }
+  .topbar { padding:6px 14px; }
+  .container { margin:6px auto; padding-bottom:8px; }
+  #step-arena > .section-header .hint { font-size:0.64rem; line-height:1.25; }
+  .canvas-wrapper { --arena-chrome: 205px; }
+  #step-arena:has(#struggle-panel:not(.hidden)) .canvas-wrapper { --arena-chrome: 265px; }
+  .hub-canvas-wrapper {
+    width:min(780px, 92vw, max(280px, calc(100vh - 178px)));
+    width:min(780px, 92vw, max(280px, calc(100dvh - 178px)));
+  }
+  .hub-legend { font-size:0.6rem; }
+  .pvp-side-hud { padding:4px 7px; font-size:0.6rem; min-width:145px; }
 }

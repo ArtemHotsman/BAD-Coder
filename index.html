@@ -249,12 +249,16 @@
           </div>
           <div class="hub-topbar-actions">
             <span class="hub-mode-badge">РЕЖИМ: <strong id="hub-mode-badge">SOLO</strong></span>
+            <button type="button" class="btn btn-secondary btn-small" id="btn-hub-fullscreen">⛶ НА ВЕСЬ ЕКРАН</button>
             <button type="button" class="btn btn-secondary btn-small" id="btn-hub-back-mode">← РЕЖИМ</button>
           </div>
         </div>
         <div class="hub-stage">
           <div class="hub-canvas-wrapper" id="hub-canvas-wrapper">
             <canvas id="hub-canvas" width="780" height="780" aria-label="Інтерактивна карта-хаб"></canvas>
+            <div id="hub-fs-hud" class="hub-fs-hud hidden">
+              <button type="button" class="btn btn-secondary btn-small" id="btn-hub-fs-exit">🗗 ЗВИЧАЙНИЙ ЕКРАН</button>
+            </div>
             <div id="hub-dialogue" class="hub-dialogue hidden" aria-live="polite">
               <div class="hub-dialogue-head">
                 <strong>SYSADMIN // ТЕРМІНАЛ</strong>
@@ -280,7 +284,13 @@
       </section>
 
       <section id="step-level" class="flow-step hidden">
-        <div class="section-header"><h2>Вибір рівня</h2><p class="hint">Доступ до наступного вузла відкривається після перемоги над босом. Спорядження змінюйте у SysAdmin в хабі.</p></div>
+        <div class="section-header level-header-row">
+          <div>
+            <h2>Вибір рівня</h2>
+            <p class="hint">Доступ до наступного вузла відкривається після перемоги над босом. Спорядження змінюйте у SysAdmin в хабі.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-small hidden" id="btn-level-fs-exit">🗗 ЗВИЧАЙНИЙ ЕКРАН</button>
+        </div>
         <div id="level-grid" class="level-grid"></div>
       </section>
 
@@ -432,6 +442,9 @@
               </div>
             </div>
             <div class="canvas-fs-actions">
+              <button type="button" class="btn btn-primary hidden" id="btn-fs-next-level">Наступний рівень ▶</button>
+              <button type="button" class="btn btn-secondary hidden" id="btn-fs-restart">↻ РЕСТАРТ</button>
+              <button type="button" class="btn btn-secondary hidden" id="btn-fs-levels">☰ ДО РІВНІВ</button>
               <button type="button" class="btn btn-secondary hidden" id="btn-buy-bomb-fs">+1 💣 (150 очок)</button>
               <button type="button" class="btn btn-secondary btn-admin" id="btn-fs-admin">[ ⚙ ADMIN ]</button>
               <button type="button" class="btn btn-secondary" id="btn-fs-pause">⏸ ПАУЗА</button>

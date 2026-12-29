@@ -1702,11 +1702,15 @@ function damagePlayer(message) {
 // 6.3. КЛАВІАТУРА БОЮ
 // ==========================================
 function handleGameKeyDown(e) {
-  if (!game.isRunning || game.isPaused) return;
   const code = e.code;
   if (e.target && (e.target.matches?.("input, textarea, select") || e.target.isContentEditable)) return;
 
-  if (["Space", "Enter", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(code)) {
+  if (code === "Space" || e.key === " ") {
+    e.preventDefault();
+  }
+  if (!game.isRunning || game.isPaused) return;
+
+  if (["Enter", "NumpadEnter", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(code)) {
     e.preventDefault();
   }
 

@@ -367,7 +367,26 @@ function updateFullscreenHUD() {
       fsBuyButton.disabled = true;
     }
   }
-  setText("btn-fs-pause", game.isPaused ? "▶ ПРОДОВЖИТИ" : "⏸ ПАУЗА");
+  const fsNextButton = document.getElementById("btn-fs-next-level");
+  if (fsNextButton) {
+    const canGoNext = game.modeType === "campaign" && !game.isRunning && game.matchFinished && game.result === "win" && game.level < 12;
+    fsNextButton.classList.toggle("hidden", !canGoNext);
+  }
+  const fsRestartButton = document.getElementById("btn-fs-restart");
+  if (fsRestartButton) {
+    const canRestart = !game.isRunning && game.matchFinished && (game.modeType === "campaign" || game.modeType === "waves");
+    fsRestartButton.classList.toggle("hidden", !canRestart);
+  }
+  const fsLevelsButton = document.getElementById("btn-fs-levels");
+  if (fsLevelsButton) {
+    const canGoLevels = game.modeType === "campaign" && (game.isPaused || (!game.isRunning && game.matchFinished));
+    fsLevelsButton.classList.toggle("hidden", !canGoLevels);
+  }
+  const fsPauseButton = document.getElementById("btn-fs-pause");
+  if (fsPauseButton) {
+    fsPauseButton.disabled = !game.isRunning;
+    fsPauseButton.textContent = game.isPaused ? "▶ ПРОДОВЖИТИ" : "⏸ ПАУЗА";
+  }
   updatePvpHUD();
   updateFullscreenStruggleHUD();
 }
@@ -429,31 +448,63 @@ function buyExtraLife() {
   showToast("Екстра життя! +1 HP (-3 кофеїну)");
 }
 
-function toggleArenaFullscreen() {
-  const canvasWrapper = document.querySelector(".canvas-wrapper");
-  const exit = document.exitFullscreen?.bind(document);
+function exitFullscreenIfActive(element) {
+  if (!document.fullscreenElement) return;
+  if (element && document.fullscreenElement !== element) return;
+  document.exitFullscreen?.().catch(() => {});
+}
+
+function toggleAppFullscreen() {
   if (document.fullscreenElement) {
-    if (exit) exit().catch(() => showToast("Не вдалося вийти з повноекранного режиму."));
+    document.exitFullscreen?.().catch(() => showToast("Не вдалося вийти з повноекранного режиму."));
     return;
   }
-  const request = canvasWrapper?.requestFullscreen?.bind(canvasWrapper);
+  const root = document.documentElement;
+  const request = root?.requestFullscreen?.bind(root);
   if (!request) {
-    showToast("Повноекранний режим Canvas не підтримується цим браузером.");
+    showToast("Повноекранний режим не підтримується цим браузером.");
     return;
   }
   request().catch(() => showToast("Не вдалося відкрити повноекранний режим."));
 }
 
+function toggleArenaFullscreen() {
+  toggleAppFullscreen();
+}
+
+function toggleHubFullscreen() {
+  toggleAppFullscreen();
+}
+
 function updateFullscreenButton() {
+  const isFs = Boolean(document.fullscreenElement);
+  const profileOpen = Boolean(document.getElementById("section-profile")?.classList.contains("active"));
+  const inHub = isFs && !profileOpen && state.activeStep === "step-hub";
+  const inLevels = isFs && !profileOpen && state.activeStep === "step-level";
+  const inArena = isFs && !profileOpen && state.activeStep === "step-arena";
+
+  document.body.classList.toggle("is-app-fullscreen", isFs);
+
   const button = document.getElementById("btn-fullscreen");
   const wrapper = document.querySelector(".canvas-wrapper");
-  const active = Boolean(wrapper && document.fullscreenElement === wrapper);
-  wrapper?.classList.toggle("is-fullscreen", active);
-  document.getElementById("canvas-fs-hud")?.classList.toggle("hidden", !active);
+  wrapper?.classList.toggle("is-fullscreen", inArena);
+  document.getElementById("canvas-fs-hud")?.classList.toggle("hidden", !inArena);
   if (button) {
-    button.textContent = active ? "🗗 ЗВИЧАЙНИЙ ЕКРАН" : "⛶ НА ВЕСЬ ЕКРАН";
-    button.setAttribute("aria-pressed", String(active));
+    button.textContent = isFs ? "🗗 ЗВИЧАЙНИЙ ЕКРАН" : "⛶ НА ВЕСЬ ЕКРАН";
+    button.setAttribute("aria-pressed", String(isFs));
   }
+
+  const hubButton = document.getElementById("btn-hub-fullscreen");
+  const hubWrapper = document.getElementById("hub-canvas-wrapper");
+  hubWrapper?.classList.toggle("is-fullscreen", inHub);
+  document.getElementById("hub-fs-hud")?.classList.toggle("hidden", !inHub);
+  if (hubButton) {
+    hubButton.textContent = isFs ? "🗗 ЗВИЧАЙНИЙ ЕКРАН" : "⛶ НА ВЕСЬ ЕКРАН";
+    hubButton.setAttribute("aria-pressed", String(isFs));
+  }
+
+  document.getElementById("btn-level-fs-exit")?.classList.toggle("hidden", !inLevels);
+
   updateFullscreenHUD();
 }
 

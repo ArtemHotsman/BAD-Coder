@@ -339,6 +339,7 @@ function finishWaves() {
   if (scoreValue) scoreValue.textContent = `${game.levelScore} очк.`;
   document.getElementById("btn-next-level")?.classList.add("hidden");
   document.getElementById("btn-restart-level")?.classList.remove("hidden");
+  updateFullscreenHUD();
   showToast(`Хвилі завершено! Макс. хвиля: ${game.resultSummary.bestWave}`);
   drawGame();
 }

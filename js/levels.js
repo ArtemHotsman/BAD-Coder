@@ -145,7 +145,10 @@ function configureArenaForLevel(level) {
   canvas.width = GRID_COLS * TILE_SIZE;
   canvas.height = GRID_ROWS * TILE_SIZE;
   ctx.imageSmoothingEnabled = false;
-  if (canvas.parentElement) canvas.parentElement.style.aspectRatio = `${GRID_COLS} / ${GRID_ROWS}`;
+  if (canvas.parentElement) {
+    canvas.parentElement.style.aspectRatio = `${GRID_COLS} / ${GRID_ROWS}`;
+    canvas.parentElement.style.setProperty("--arena-ratio", String(GRID_COLS / GRID_ROWS));
+  }
 }
 
 function floodReachable(startCol, startRow) {
@@ -646,6 +649,7 @@ function initPvpArena() {
   ctx.imageSmoothingEnabled = false;
   if (canvas.parentElement) {
     canvas.parentElement.style.aspectRatio = "2 / 1";
+    canvas.parentElement.style.setProperty("--arena-ratio", "2");
     canvas.parentElement.classList.add("is-pvp");
   }
   const template = buildPvpLayoutTemplate();

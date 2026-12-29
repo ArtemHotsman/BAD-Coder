@@ -597,6 +597,29 @@ function bindUIEvents() {
   document.getElementById("btn-pause-game").addEventListener("click", toggleGamePause);
   document.getElementById("btn-buy-hp").addEventListener("click", buyExtraLife);
   document.getElementById("btn-fullscreen").addEventListener("click", toggleArenaFullscreen);
+  document.getElementById("btn-fs-next-level")?.addEventListener("click", () => {
+    if (game.modeType !== "campaign" || game.level >= 12) return;
+    state.selectedLevel = game.level + 1;
+    syncProfileProgress();
+    document.getElementById("arena-result-time")?.classList.add("hidden");
+    document.getElementById("arena-result-score")?.classList.add("hidden");
+    document.getElementById("btn-next-level")?.classList.add("hidden");
+    startGame("campaign");
+  });
+  document.getElementById("btn-fs-restart")?.addEventListener("click", restartCurrentLevel);
+  document.getElementById("btn-fs-levels")?.addEventListener("click", () => {
+    document.getElementById("arena-result-time")?.classList.add("hidden");
+    document.getElementById("arena-result-score")?.classList.add("hidden");
+    document.getElementById("btn-next-level")?.classList.add("hidden");
+    goToStep("step-level");
+  });
+  document.getElementById("btn-level-fs-exit")?.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => showToast("Не вдалося вийти з повноекранного режиму."));
+  });
+  document.getElementById("btn-hub-fullscreen")?.addEventListener("click", toggleHubFullscreen);
+  document.getElementById("btn-hub-fs-exit")?.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => showToast("Не вдалося вийти з повноекранного режиму."));
+  });
   document.getElementById("btn-fs-pause").addEventListener("click", toggleGamePause);
   document.getElementById("btn-fs-exit").addEventListener("click", () => {
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => showToast("Не вдалося вийти з повноекранного режиму."));

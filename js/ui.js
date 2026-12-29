@@ -293,6 +293,7 @@ function openProfile() {
   document.getElementById("section-profile").classList.add("active");
   document.getElementById("btn-open-profile").classList.add("active");
   document.getElementById("btn-back-to-game").classList.remove("hidden");
+  if (typeof updateFullscreenButton === "function") updateFullscreenButton();
 }
 
 function returnToGame() {
@@ -300,6 +301,7 @@ function returnToGame() {
   document.getElementById("section-profile").classList.remove("active");
   document.getElementById("btn-open-profile").classList.remove("active");
   document.getElementById("game-flow").classList.remove("hidden");
+  if (typeof updateFullscreenButton === "function") updateFullscreenButton();
   if (state.activeStep === "step-arena" && game.isRunning) {
     game.isPaused = true;
     if (game.rafId) cancelAnimationFrame(game.rafId);
@@ -317,6 +319,20 @@ function returnToGame() {
 }
 
 function handleGlobalKeyDown(e) {
+  const target = e.target;
+  const isEditable = target && (target.matches?.("input, textarea, select") || target.isContentEditable);
+  const isSpace = e.code === "Space" || e.key === " ";
+
+  if (isSpace && !isEditable && !document.body.classList.contains("auth-mode")) {
+    const profileOpen = document.getElementById("section-profile")?.classList.contains("active");
+    const guideOpen = !document.getElementById("enemy-guide-modal")?.classList.contains("hidden");
+    const adminOpen = typeof isAdminMenuOpen === "function" && isAdminMenuOpen();
+    const inGameView = state.activeStep === "step-arena" || state.activeStep === "step-hub";
+    if (inGameView && !profileOpen && !guideOpen && !hub.modalOpen && !adminOpen) {
+      e.preventDefault();
+    }
+  }
+
   if (e.key !== "Escape") return;
   e.preventDefault();
   if (typeof isAdminMenuOpen === "function" && isAdminMenuOpen()) {
@@ -389,6 +405,9 @@ function goToStep(step) {
     finalizeWaveRunRecord();
   }
   if (game.isRunning && step !== "step-arena") stopGame();
+  if (typeof exitFullscreenIfActive === "function" && step === "step-mode") {
+    exitFullscreenIfActive();
+  }
   if (step !== "step-hub") {
     if (hub.running) stopHubLoop();
     hub.modalOpen = false;
@@ -406,6 +425,7 @@ function goToStep(step) {
   document.getElementById("btn-open-profile").classList.remove("active");
   document.getElementById("game-flow").classList.remove("hidden");
   renderFlow();
+  if (typeof updateFullscreenButton === "function") updateFullscreenButton();
   if (step === "step-hub") {
     hub.nearNpc = false;
     hub.nearArchive = false;
